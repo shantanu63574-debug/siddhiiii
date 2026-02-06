@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Siddhi's Mission</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* --- CORE VISUALS --- */
+        :root { --primary: #00f3ff; --secondary: #ff0055; --bg: #050505; }
+        
+        body { 
+            margin: 0; padding: 0; 
+            background: var(--bg); 
+            color: var(--primary); 
+            font-family: 'Share Tech Mono', monospace; 
+            overflow: hidden; 
+            height: 100dvh; /* dvh ensures it fits mobile browsers with address bars */
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            user-select: none; /* Prevents text highlighting on taps */
+        }
+        
+        /* Moving Grid Background - Optimized for Mobile */
+        .grid-bg { 
+            position: absolute; width: 200vw; height: 200vh; 
+            background: linear-gradient(transparent 0%, rgba(0, 243, 255, 0.1) 1px, transparent 1px), 
+                        linear-gradient(90deg, transparent 0%, rgba(0, 243, 255, 0.1) 1px, transparent 1px); 
+            background-size: 30px 30px; 
+            transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px); 
+            animation: gridMove 20s linear infinite; 
+            z-index: -1; 
+            opacity: 0.6;
+        }
+        @keyframes gridMove { 
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0) translateZ(-200px); } 
+            100% { transform: perspective(500px) rotateX(60deg) translateY(30px) translateZ(-200px); } 
+        }
+
+        /* Glass Panel - Mobile Responsive */
+        .card { 
+            width: 85%; 
+            max-width: 400px; /* Fits phone width nicely */
+            background: rgba(10, 10, 10, 0.85); 
+            backdrop-filter: blur(8px); 
+            border: 1px solid rgba(0, 243, 255, 0.3); 
+            padding: 30px 20px; 
+            border-radius: 15px; 
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15); 
+            text-align: center; 
+            position: relative; 
+            transition: all 0.3s ease; 
+        }
+        
+        h1 { font-size: 2rem; margin-bottom: 15px; text-shadow: 0 0 10px var(--primary); }
+        p { font-size: 1.1rem; line-height: 1.4; color: #ddd; min-height: 50px; }
+        
+        /* Buttons - Vertical Stack for Mobile */
+        .btn-group { 
+            margin-top: 30px; 
+            position: relative; 
+            height: 120px; /* Taller area for moving buttons */
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 15px; 
+        }
+        
+        button { 
+            font-family: 'Share Tech Mono', monospace; 
+            font-size: 1.1rem; 
+            padding: 15px 0; 
+            width: 100%;
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            font-weight: bold; 
+            -webkit-tap-highlight-color: transparent; /* Removes blue tap box on Android */
+        }
+        
+        .btn-yes { 
+            background: var(--primary); 
+            color: #000; 
+            box-shadow: 0 0 15px var(--primary); 
+            z-index: 10;
+        }
+        
+        .btn-no { 
+            background: rgba(255, 0, 85, 0.1); 
+            border: 1px solid var(--secondary); 
+            color: var(--secondary); 
+            position: absolute; /* Allows it to fly freely */
+            bottom: 0;
+            width: 100%;
+            transition: 0.15s ease-out; /* Faster transition for snappy feel */
+        }
+        
+        /* Loading Bar */
+        .loader-container { width: 100%; height: 4px; background: #333; margin-top: 20px; border-radius: 2px; display: none; }
+        .loader-bar { width: 0%; height: 100%; background: var(--primary); box-shadow: 0 0 10px var(--primary); transition: width 0.5s; }
+
+        /* The Golden Ticket */
+        .ticket { display: none; border: 2px dashed gold; background: radial-gradient(circle, #222 0%, #000 100%); padding: 20px; border-radius: 10px; animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        
+        .confetti { position: absolute; width: 8px; height: 8px; background: var(--primary); animation: fall linear forwards; pointer-events: none; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="grid-bg"></div>
+
+    <div class="card" id="mainCard">
+        <h1 id="title">SYSTEM BOOT...</h1>
+        <p id="message">Initializing FAZXVIE Friendship Protocol...</p>
+        
+        <div class="loader-container" id="loaderBox">
+            <div class="loader-bar" id="loader"></div>
+        </div>
+
+        <div class="btn-group" id="buttons" style="display: none;">
+            <button class="btn-yes" onclick="acceptMission()">ACCEPT TREAT</button>
+            <button class="btn-no" id="noBtn" onmouseover="dodge()" ontouchstart="dodge()">DECLINE</button>
+        </div>
+
+        <div class="ticket" id="ticket">
+            <h2 style="color: gold; font-size: 1.5rem; margin-bottom: 10px;">★ OFFICIAL PASS ★</h2>
+            <p style="min-height: auto; color: #fff; font-size: 1rem;">Authorized By: <b>SIDDHI</b></p>
+            <hr style="border-color: gold; opacity: 0.5; margin: 15px 0;">
+            <div style="text-align: left; font-size: 0.9em; color: #ccc; line-height: 1.8;">
+                [x] ITEM: Pizza / Burger / Treat<br>
+                [x] DATE: This Weekend<br>
+                [x] STATUS: CONFIRMED
+            </div>
+            <br>
+            <button class="btn-yes" onclick="alert('Screenshot Saved! (Just kidding, take a real one)')" style="background: gold; padding: 10px;">SAVE RECEIPT</button>
+        </div>
+    </div>
+
+    <script>
+        const msgs = [
+            "Scanning Siddhi's generosity...",
+            "Calculations result: You owe me food.",
+            "Creating digital invoice...",
+            "MISSION: Buy me a treat."
+        ];
+
+        const noTexts = ["Nope", "Try Again", "Too Slow", "Seriously?", "Cant escape", "Click Yes", "Nice try"];
+        let step = 0;
+
+        // 1. BOOT SEQUENCE
+        window.onload = function() {
+            const loaderBox = document.getElementById('loaderBox');
+            const loader = document.getElementById('loader');
+            const title = document.getElementById('title');
+            const msg = document.getElementById('message');
+
+            loaderBox.style.display = 'block';
+            
+            let progress = 0;
+            
+            const interval = setInterval(() => {
+                progress += Math.random() * 8; // Faster loading for mobile impatience
+                loader.style.width = Math.min(progress, 100) + "%";
+                
+                if (progress > 30 && progress < 35) msg.innerText = msgs[0];
+                if (progress > 60 && progress < 65) msg.innerText = msgs[1];
+                if (progress > 90 && progress < 95) msg.innerText = msgs[2];
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    loaderBox.style.display = 'none';
+                    title.innerText = "ACCESS GRANTED";
+                    msg.innerText = msgs[3];
+                    document.getElementById('buttons').style.display = 'flex';
+                }
+            }, 100);
+        };
+
+        // 2. THE MOBILE DODGE LOGIC
+        function dodge() {
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.querySelector('.btn-yes');
+            const card = document.querySelector('.card');
+            
+            // Get screen dimensions to prevent button flying off screen
+            const maxX = card.offsetWidth - noBtn.offsetWidth - 20; // 20px padding
+            const maxY = 200; // Limit vertical movement so it doesn't go too far
+
+            // Calculate random position
+            const x = Math.random() * maxX - (maxX / 2);
+            const y = (Math.random() - 0.5) * maxY;
+            
+            noBtn.style.transform = `translate(${x}px, ${y}px)`;
+            
+            // Shrink No, Grow Yes logic
+            let currentScale = 1 + (step * 0.05); // Slower growth for mobile
+            yesBtn.style.transform = `scale(${currentScale})`;
+            
+            // Change Text
+            noBtn.innerText = noTexts[step % noTexts.length];
+            step++;
+        }
+
+        // 3. SUCCESS
+        function acceptMission() {
+            document.getElementById('title').style.display = 'none';
+            document.getElementById('message').style.display = 'none';
+            document.getElementById('buttons').style.display = 'none';
+            document.getElementById('ticket').style.display = 'block';
+            
+            // Confetti Explosion
+            for(let i=0; i<30; i++) {
+                createConfetti();
+            }
+        }
+
+        function createConfetti() {
+            const c = document.createElement('div');
+            c.classList.add('confetti');
+            c.style.left = Math.random() * 100 + "vw";
+            c.style.animationDuration = (Math.random() * 2 + 1) + "s";
+            c.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            document.body.appendChild(c);
+        }
+    </script>
+</body>
+</html>
